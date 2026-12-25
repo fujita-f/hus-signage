@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    height: 100vh;
+    overflow: hidden;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .header-wrapper {
+    position: relative;
+    background: linear-gradient(90deg, #005bac 0%, #0284c7 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 91, 172, 0.18);
+    flex-shrink: 0;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px 18px 24px;
+  }
+  .header-left {
+    display: flex;
+    align-items: baseline;
+  }
+  .header-en {
+    font-size: 1.75rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    margin-right: 14px;
+  }
+  .header-ja {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #e0f2fe;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+  }
+  .total-badge {
+    background: #f97316;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 900;
+    padding: 5px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    margin-right: 14px;
+  }
+  .clock-box {
+    background: rgba(255, 255, 255, 0.18);
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+    margin-right: 14px;
+  }
+  .page-indicator {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    transition: all 0.3s;
+    margin-right: 8px;
+  }
+  .dot:last-child { margin-right: 0; }
+  .dot.active {
+    background: #ffffff;
+    width: 24px;
+    border-radius: 999px;
+  }
+
+  .progress-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #f97316);
+  }
+  @keyframes slideProgress {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  .room-grid {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1;
+    margin: 18px -8px 0 -8px;
+    min-height: 0;
+    align-content: stretch;
+  }
+  .room-card {
+    width: calc(33.3333% - 16px);
+    height: calc(50% - 16px);
+    margin: 0 8px 16px 8px;
+    background: #ffffff;
+    border-radius: 16px;
+    border-top: 6px solid #16a34a;
+    padding: 18px 22px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .building-tag {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 4px 12px;
+    border-radius: 8px;
+  }
+  .status-badge {
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 0.9rem;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    margin-right: 6px;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .room-name {
+    font-size: 2.3rem;
+    font-weight: 900;
+    color: #005bac;
+    line-height: 1.15;
+    margin: 6px 0;
+  }
+  .card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 10px;
+  }
+  .time-range {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #334155;
+  }
+  .remain-text {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #f97316;
+  }
+  .empty-state {
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+    margin: 0 8px 16px 8px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 2px dashed #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header-wrapper">
+    <div class="header">
+      <div class="header-left">
+        <span class="header-en">OPEN CLASSROOM</span>
+        <span class="header-ja">現在開放中の教室（空き教室なび）</span>
+      </div>
+      <div class="header-right">
+        <div class="total-badge" id="total-count">現在開放中の -- 教室</div>
+        <div class="clock-box" id="clock">--:--:--</div>
+        <div class="page-indicator" id="dots"></div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <div class="room-grid" id="room-container">
+    <div class="empty-state">空き教室データを読み込み中...</div>
+  </div>
+
+<script>
+  const CSV_URL =
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vTFcX5jMi27wJSG471vNGMxs-6_1eE76tvlmoj0OUBB9k-SCZxVWLdB2ob0nd_vPGunDBwxC5_1n8-h/pub?output=csv";
+
+  const ITEMS_PER_PAGE = 6;
+  const MAX_PAGES = 3;
+  const SLIDE_INTERVAL_MS = 10000;
+
+  let allRooms = [];
+  let openRooms = [];
+  let currentPage = 0;
+
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, "0");
+    const m = String(now.getMinutes()).padStart(2, "0");
+    const s = String(now.getSeconds()).padStart(2, "0");
+    document.getElementById("clock").textContent = `${h}:${m}:${s}`;
+  }
+
+  function toMinutes(timeStr) {
+    const clean = (timeStr || "").replace(/\D/g, "").padStart(4, "0");
+    return parseInt(clean.slice(0, 2), 10) * 60 + parseInt(clean.slice(2, 4), 10);
+  }
+
+  function formatTime(min) {
+    return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  }
+
+  function getTodayStr() {
+    const now = new Date();
+    const days = ["日", "月", "火", "水", "木", "金", "土"];
+    return `${now.getMonth() + 1}月${now.getDate()}日（${days[now.getDay()]}）`;
+  }
+
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l !== "");
+    if (lines.length < 2) return [];
+    const splitCSVLine = line => line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+    const header = splitCSVLine(lines[0]).map(h => h.replace(/^"|"$/g, ""));
+    const find = name => header.findIndex(h => h.includes(name));
+    const col = { room: find("教室名"), date: find("利用日"), day: find("曜日"), start: find("開始"), end: find("終了"), detail: find("詳細") };
+    if (Object.values(col).includes(-1)) return [];
+
+    return lines.slice(1).map(row => {
+      const c = splitCSVLine(row).map(v => v.replace(/^"|"$/g, "").trim());
+      if (c.length <= Math.max(...Object.values(col))) return null;
+      if (!(c[col.detail] || "").includes("開放教室（教務課）")) return null;
+
+      const startMin = toMinutes(c[col.start]);
+      const endMin = toMinutes(c[col.end]);
+      const dMatch = (c[col.date] || "").match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      const datePart = dMatch ? `${parseInt(dMatch[2], 10)}月${parseInt(dMatch[3], 10)}日` : c[col.date];
+      const dayPart = (c[col.day] || "").replace(/[（）()]/g, "");
+      const roomName = c[col.room] || "不明";
+      const rUpper = roomName.toUpperCase().replace(/[Ａ-Ｚ]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xfee0));
+      let building = "その他";
+      if (rUpper.includes("A")) building = "A棟";
+      else if (rUpper.includes("G")) building = "G棟";
+      else if (rUpper.includes("E")) building = "E棟";
+
+      return { room: roomName, building, date: `${datePart}（${dayPart}）`, timeStr: `${formatTime(startMin)} ～ ${formatTime(endMin)}`, startMin, endMin };
+    }).filter(i => i !== null);
+  }
+
+  function updateOpenRooms() {
+    const now = new Date();
+    const curMin = now.getHours() * 60 + now.getMinutes();
+    const todayStr = getTodayStr();
+    openRooms = allRooms
+      .filter(i => i.date === todayStr && i.startMin <= curMin && curMin <= i.endMin)
+      .sort((a, b) => a.endMin - b.endMin || a.room.localeCompare(b.room));
+    document.getElementById("total-count").textContent = `現在開放中の ${openRooms.length} 教室`;
+  }
+
+  function restartProgressBar() {
+    const bar = document.getElementById("progress-bar");
+    bar.style.animation = "none";
+    bar.offsetHeight;
+    bar.style.animation = `slideProgress ${SLIDE_INTERVAL_MS}ms linear forwards`;
+  }
+
+  function renderPage() {
+    const container = document.getElementById("room-container");
+    const dotsEl = document.getElementById("dots");
+
+    if (openRooms.length === 0) {
+      dotsEl.innerHTML = "";
+      container.innerHTML = `<div class="empty-state">現在開放中の教室はありません</div>`;
+      restartProgressBar();
+      return;
+    }
+
+    const limited = openRooms.slice(0, ITEMS_PER_PAGE * MAX_PAGES);
+    const totalPages = Math.max(1, Math.ceil(limited.length / ITEMS_PER_PAGE));
+    if (currentPage >= totalPages) currentPage = 0;
+
+    dotsEl.innerHTML = "";
+    for (let i = 0; i < totalPages; i++) {
+      const dot = document.createElement("div");
+      dot.className = "dot" + (i === currentPage ? " active" : "");
+      dotsEl.appendChild(dot);
+    }
+
+    const now = new Date();
+    const curMin = now.getHours() * 60 + now.getMinutes();
+    const slice = limited.slice(currentPage * ITEMS_PER_PAGE, (currentPage + 1) * ITEMS_PER_PAGE);
+
+    container.innerHTML = slice.map(r => `
+      <div class="room-card">
+        <div class="card-top">
+          <span class="building-tag">${r.building}</span>
+          <span class="status-badge"><span class="live-dot"></span>開放中</span>
+        </div>
+        <div class="room-name">${r.room}</div>
+        <div class="card-bottom">
+          <span class="time-range">${r.timeStr}</span>
+          <span class="remain-text">あと ${r.endMin - curMin} 分</span>
+        </div>
+      </div>
+    `).join("");
+
+    restartProgressBar();
+  }
+
+  async function fetchCSV() {
+    try {
+      const res = await fetch(`${CSV_URL}&t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      allRooms = parseCSV(await res.text());
+      updateOpenRooms();
+      renderPage();
+    } catch (e) {
+      document.getElementById("room-container").innerHTML = `<div class="empty-state">データの取得に失敗しました</div>`;
+    }
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  fetchCSV();
+  setInterval(fetchCSV, 5 * 60 * 1000);
+  setInterval(() => {
+    updateOpenRooms();
+    const totalPages = Math.max(1, Math.ceil(Math.min(openRooms.length, ITEMS_PER_PAGE * MAX_PAGES) / ITEMS_PER_PAGE));
+    currentPage = (currentPage + 1) % totalPages;
+    renderPage();
+  }, SLIDE_INTERVAL_MS);
+  setTimeout(() => { location.reload(); }, 60 * 60 * 1000);
+</script>
+</body>
+</html>
