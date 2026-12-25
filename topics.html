@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    height: 100vh;
+    overflow: hidden;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* ===== 上段：天気予報・地震情報パネル ===== */
+  .weather-wrapper {
+    height: 112px;
+    flex-shrink: 0;
+    margin-bottom: 16px;
+  }
+  .panel {
+    width: 100%;
+    height: 100%;
+    padding: 10px 22px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 14px rgba(0, 91, 172, 0.1);
+    overflow: hidden;
+  }
+  #weather-panel {
+    background: #ffffff;
+    border-top: 5px solid #005bac;
+  }
+  .col-datetime {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .date {
+    font-size: 1.05rem;
+    color: #005bac;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+  .clock {
+    font-size: 2.35rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: 1.5px;
+    line-height: 1.05;
+  }
+  .col-location {
+    display: flex;
+    align-items: center;
+    background: #005bac;
+    color: #ffffff;
+    padding: 8px 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 8px rgba(0, 91, 172, 0.25);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .location-icon {
+    font-size: 1.65rem;
+    line-height: 1;
+    margin-right: 10px;
+  }
+  .location-text-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .location-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #bae6fd;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+  .location-name {
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+  .col-weather {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1.5px solid #bae6fd;
+    padding: 8px 20px;
+    border-radius: 12px;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .weather-text-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-right: 16px;
+    min-width: 0;
+  }
+  .weather-desc {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #005bac;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .sub-info {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #334155;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+  .temp {
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: #f97316;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .divider {
+    width: 2px;
+    height: 60%;
+    background: #e2e8f0;
+    flex-shrink: 0;
+    margin: 0 12px;
+  }
+  #quake-panel {
+    display: none;
+    background: linear-gradient(90deg, #991b1b, #dc2626);
+    color: #ffffff;
+    border: 5px solid #fef08a;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { border-color: #fef08a; }
+    50% { border-color: #ef4444; }
+    100% { border-color: #fef08a; }
+  }
+  .alert-badge {
+    background: #fef08a;
+    color: #7f1d1d;
+    font-size: 1.2rem;
+    font-weight: 900;
+    padding: 8px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+    margin-right: 14px;
+  }
+  .sapporo-scale {
+    font-size: 1.95rem;
+    font-weight: 900;
+    color: #fef08a;
+    white-space: nowrap;
+    margin-right: 14px;
+  }
+  .quake-info-right { text-align: right; white-space: nowrap; }
+  .quake-place { font-size: 1.25rem; font-weight: bold; }
+  .quake-detail { font-size: 0.95rem; color: #fef2f2; margin-top: 4px; }
+
+  /* ===== 中段：HUS TOPICS ヘッダー ===== */
+  .header-wrapper {
+    position: relative;
+    background: linear-gradient(90deg, #005bac 0%, #0284c7 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 91, 172, 0.18);
+    flex-shrink: 0;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px 16px 24px;
+  }
+  .header-left { display: flex; align-items: baseline; }
+  .header-en {
+    font-size: 1.7rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    margin-right: 14px;
+  }
+  .header-ja { font-size: 1.05rem; font-weight: bold; color: #e0f2fe; }
+  .page-indicator {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    transition: all 0.3s;
+    margin-right: 8px;
+  }
+  .dot:last-child { margin-right: 0; }
+  .dot.active { background: #ffffff; width: 24px; border-radius: 999px; }
+  .progress-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #f97316);
+  }
+  @keyframes slideProgress { from { width: 0%; } to { width: 100%; } }
+
+  /* ===== 下段：ニュースリスト ===== */
+  .news-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: stretch;
+    margin: 16px 0 4px 0;
+    min-height: 0;
+  }
+  .news-card {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 16px;
+    border-left: 10px solid #005bac;
+    padding: 12px 26px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    animation: fadeIn 0.4s ease;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .news-card:last-child { margin-bottom: 0; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .news-card.cat-news  { border-left-color: #005bac; }
+  .news-card.cat-event { border-left-color: #16a34a; }
+  .news-card.cat-media { border-left-color: #f97316; }
+
+  .icon-box {
+    width: 66px;
+    height: 66px;
+    border-radius: 16px;
+    background: #e0f2fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+    margin-right: 22px;
+  }
+  .cat-event .icon-box { background: #dcfce7; }
+  .cat-media .icon-box { background: #ffedd5; }
+
+  .news-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    flex: 1;
+  }
+  .news-meta { display: flex; align-items: center; margin-bottom: 6px; }
+  .news-date {
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: #005bac;
+    font-variant-numeric: tabular-nums;
+    margin-right: 12px;
+    white-space: nowrap;
+  }
+  .cat-badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 0.9rem;
+    font-weight: 900;
+    padding: 2px 12px;
+    border-radius: 999px;
+    margin-right: 10px;
+    white-space: nowrap;
+  }
+  .cat-event .cat-badge { background: #dcfce7; color: #15803d; }
+  .cat-media .cat-badge { background: #ffedd5; color: #c2410c; }
+  .new-badge {
+    background: #f97316;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .news-title {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .empty-state {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 2px dashed #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #475569;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 上段：天気・地震情報 -->
+  <div class="weather-wrapper">
+    <div id="weather-panel" class="panel">
+      <div class="col-datetime">
+        <div class="date" id="date-display">----年--月--日 (--)</div>
+        <div class="clock" id="clock-display">--:--</div>
+      </div>
+      <div class="divider"></div>
+      <div class="col-location">
+        <div class="location-icon">📍</div>
+        <div class="location-text-group">
+          <div class="location-label">観測地点</div>
+          <div class="location-name">札幌市手稲区</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="col-weather">
+        <div class="weather-text-group">
+          <div class="weather-desc" id="weather-text">読み込み中...</div>
+          <div class="sub-info" id="weather-sub">データ取得中</div>
+        </div>
+        <div class="temp" id="current-temp">--℃</div>
+      </div>
+    </div>
+
+    <div id="quake-panel" class="panel">
+      <div class="alert-badge">⚠ 地震情報（札幌市）</div>
+      <div class="sapporo-scale" id="sapporo-scale">札幌市 最大震度 --</div>
+      <div class="quake-info-right">
+        <div class="quake-place" id="quake-place">震源地: ---</div>
+        <div class="quake-detail" id="quake-detail">発生: --:-- / 全体最大震度: -- / ---</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中段：HUS TOPICS ヘッダー -->
+  <div class="header-wrapper">
+    <div class="header">
+      <div class="header-left">
+        <span class="header-en">HUS TOPICS</span>
+        <span class="header-ja">北海道科学大学 お知らせ</span>
+      </div>
+      <div class="page-indicator" id="dots"></div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- 下段：ニュースリスト -->
+  <div class="news-list" id="news-container">
+    <div class="empty-state">お知らせを読み込み中...</div>
+  </div>
+
+<script>
+  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbybJMQvf0ZPsRVS4SaRduD_AFbe_BBHjpyKXoXgl7MY8L49nM-yi8shnjY6zN0CVPLRww/exec';
+  const ITEMS_PER_PAGE = 3;
+  const MAX_PAGES = 3;
+  const SLIDE_INTERVAL_MS = 10000;
+
+  let newsItems = [];
+  let currentPage = 0;
+
+  function updateClock() {
+    const now = new Date();
+    const days = ['日', '月', '火', '水', '木', '金', '土'];
+    document.getElementById('date-display').textContent =
+      `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 (${days[now.getDay()]})`;
+    document.getElementById('clock-display').textContent =
+      `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function getWeatherLabel(code) {
+    const map = {
+      0: '☀ 快晴', 1: '🌤 晴れ', 2: '⛅ 一部曇り', 3: '☁ 曇り',
+      45: '🌫 霧', 48: '🌫 霧氷',
+      51: '🌦 霧雨', 53: '🌦 霧雨', 55: '🌧 強い霧雨',
+      61: '🌦 小雨', 63: '🌧 雨', 65: '☔ 大雨',
+      71: '🌨 小雪', 73: '❄ 雪', 75: '⛄ 大雪', 77: '🌨 あられ',
+      80: '🌦 にわか雨', 81: '🌧 にわか雨', 82: '☔ 激しい雨',
+      85: '🌨 にわか雪', 86: '❄ 強い雪',
+      95: '⛈ 雷雨', 96: '⛈ 雷雨', 99: '⛈ 激しい雷雨'
+    };
+    if (map[code] !== undefined) return map[code];
+    if (code >= 71) return '❄ 雪';
+    if (code >= 51) return '🌧 雨';
+    return '☁ 曇り';
+  }
+
+  function formatDateTokyo(dateStr) {
+    if (!dateStr) return "";
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const jstTime = new Date(d.getTime() + (d.getTimezoneOffset() + 9 * 60) * 60000);
+    const yyyy = jstTime.getFullYear();
+    const mm = String(jstTime.getMonth() + 1).padStart(2, "0");
+    const dd = String(jstTime.getDate()).padStart(2, "0");
+    const days = ["日", "月", "火", "水", "木", "金", "土"];
+    return `${yyyy}-${mm}-${dd}（${days[jstTime.getDay()]}）`;
+  }
+
+  function getCategoryInfo(title, category) {
+    const text = `${title || ""} ${category || ""}`;
+    if (text.includes("合格") || text.includes("受賞") || text.includes("表彰") || text.includes("大会")) {
+      return { cls: "cat-event", icon: "🎓", label: category || "ニュース" };
+    }
+    if (text.includes("メディア") || text.includes("掲載") || text.includes("放送")) {
+      return { cls: "cat-media", icon: "📺", label: category || "メディア" };
+    }
+    return { cls: "cat-news", icon: "📢", label: category || "ニュース" };
+  }
+
+  function isNewItem(dateStr) {
+    if (!dateStr) return false;
+    const itemDate = new Date(dateStr);
+    if (isNaN(itemDate.getTime())) return false;
+    const diffDays = (new Date() - itemDate) / (1000 * 60 * 60 * 24);
+    return diffDays >= -1 && diffDays <= 7;
+  }
+
+  function restartProgressBar() {
+    const bar = document.getElementById("progress-bar");
+    bar.style.animation = "none";
+    bar.offsetHeight;
+    bar.style.animation = `slideProgress ${SLIDE_INTERVAL_MS}ms linear forwards`;
+  }
+
+  function renderTopicsPage() {
+    const container = document.getElementById("news-container");
+    const dotsEl = document.getElementById("dots");
+
+    if (newsItems.length === 0) {
+      dotsEl.innerHTML = "";
+      container.innerHTML = `<div class="empty-state">表示できるお知らせがありません</div>`;
+      restartProgressBar();
+      return;
+    }
+
+    const limited = newsItems.slice(0, ITEMS_PER_PAGE * MAX_PAGES);
+    const totalPages = Math.max(1, Math.ceil(limited.length / ITEMS_PER_PAGE));
+    if (currentPage >= totalPages) currentPage = 0;
+
+    dotsEl.innerHTML = "";
+    for (let i = 0; i < totalPages; i++) {
+      const dot = document.createElement("div");
+      dot.className = "dot" + (i === currentPage ? " active" : "");
+      dotsEl.appendChild(dot);
+    }
+
+    const slice = limited.slice(currentPage * ITEMS_PER_PAGE, (currentPage + 1) * ITEMS_PER_PAGE);
+    container.innerHTML = slice.map(item => {
+      const cat = getCategoryInfo(item.title, item.category);
+      const newBadge = isNewItem(item.date) ? `<span class="new-badge">NEW</span>` : "";
+      return `
+        <div class="news-card ${cat.cls}">
+          <div class="icon-box">${cat.icon}</div>
+          <div class="news-content">
+            <div class="news-meta">
+              <span class="news-date">${formatDateTokyo(item.date)}</span>
+              <span class="cat-badge">${cat.label}</span>
+              ${newBadge}
+            </div>
+            <div class="news-title">${item.title || ""}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    restartProgressBar();
+  }
+
+  async function fetchAllData() {
+    try {
+      const res = await fetch(`${GAS_API_URL}?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const allData = await res.json();
+
+      // 1. 天気情報
+      const w = allData.weather;
+      if (w && w.error) {
+        document.getElementById('weather-text').textContent = '取得エラー';
+        document.getElementById('weather-sub').textContent = w.error;
+      } else if (w && w.current) {
+        document.getElementById('weather-text').textContent = getWeatherLabel(Number(w.current.weather_code));
+        document.getElementById('current-temp').textContent = `${Math.round(Number(w.current.temperature_2m))}℃`;
+        if (w.daily && Array.isArray(w.daily.temperature_2m_max)) {
+          const maxT = Math.round(Number(w.daily.temperature_2m_max[0]));
+          const minT = Math.round(Number(w.daily.temperature_2m_min[0]));
+          const pop = w.daily.precipitation_probability_max && w.daily.precipitation_probability_max[0] !== null
+            ? `${w.daily.precipitation_probability_max[0]}%` : '--%';
+          document.getElementById('weather-sub').textContent = `降水 ${pop} / 最高 ${maxT}℃・最低 ${minT}℃`;
+        } else {
+          document.getElementById('weather-sub').textContent = '現在の気象';
+        }
+      }
+
+      // 2. 地震情報
+      const list = allData.earthquake;
+      if (Array.isArray(list)) {
+        const scaleNames = { 10:'1', 20:'2', 30:'3', 40:'4', 45:'5弱', 50:'5強', 55:'6弱', 60:'6強', 70:'7' };
+        const tsunamiMap = { 'None':'津波の心配なし', 'Unknown':'津波調査中', 'Checking':'津波調査中', 'Warning':'津波警報等発表中' };
+        let targetQuake = null;
+        let sapporoMaxScale = 0;
+
+        for (const item of list) {
+          if (!item.earthquake || !item.earthquake.time) continue;
+          const diffMinutes = (new Date() - new Date(item.earthquake.time.replace(/\//g, '-'))) / 60000;
+          if (diffMinutes > 30) continue;
+          const sapporoPoints = (item.points || []).filter(p =>
+            p.pref === '北海道' && (p.addr.startsWith('札幌市') || p.addr === '石狩地方中部')
+          );
+          if (sapporoPoints.length > 0) {
+            const maxInSapporo = Math.max(...sapporoPoints.map(p => p.scale));
+            if (maxInSapporo >= 30) {
+              targetQuake = item;
+              sapporoMaxScale = maxInSapporo;
+              break;
+            }
+          }
+        }
+
+        if (targetQuake) {
+          document.getElementById('sapporo-scale').textContent = `札幌市 最大震度 ${scaleNames[sapporoMaxScale] || sapporoMaxScale}`;
+          document.getElementById('quake-place').textContent = `震源地: ${targetQuake.earthquake.hypocenter.name}`;
+          document.getElementById('quake-detail').textContent =
+            `発生: ${targetQuake.earthquake.time.slice(11,16)} / 全体最大震度${scaleNames[targetQuake.earthquake.maxScale] || '-'} / ${tsunamiMap[targetQuake.earthquake.domesticTsunami] || ''}`;
+          document.getElementById('weather-panel').style.display = 'none';
+          document.getElementById('quake-panel').style.display = 'flex';
+        } else {
+          document.getElementById('quake-panel').style.display = 'none';
+          document.getElementById('weather-panel').style.display = 'flex';
+        }
+      }
+
+      // 3. HUS TOPICS
+      let rawList = [];
+      if (Array.isArray(allData)) rawList = allData;
+      else if (allData && typeof allData === "object") {
+        rawList = allData.items || allData.data || allData.news || allData.topics || allData.list ||
+                  Object.values(allData).find(v => Array.isArray(v)) || [];
+      }
+      newsItems = rawList.map(item => ({
+        date: item.date || item.pubDate || item.published || item.Date || "",
+        title: item.title || item.Title || item.text || item.name || item.content || "",
+        category: item.category || item.Category || item.type || item.tag || "ニュース"
+      })).filter(item => item.title !== "");
+
+      renderTopicsPage();
+    } catch (e) {
+      document.getElementById('weather-text').textContent = '通信エラー';
+      document.getElementById('weather-sub').textContent = e.message;
+      document.getElementById("news-container").innerHTML = `<div class="empty-state">お知らせデータの取得に失敗しました</div>`;
+    }
+  }
+
+  fetchAllData();
+  setInterval(fetchAllData, 60 * 1000);
+  setInterval(() => {
+    const totalPages = Math.max(1, Math.ceil(Math.min(newsItems.length, ITEMS_PER_PAGE * MAX_PAGES) / ITEMS_PER_PAGE));
+    currentPage = (currentPage + 1) % totalPages;
+    renderTopicsPage();
+  }, SLIDE_INTERVAL_MS);
+  setTimeout(() => { location.reload(); }, 60 * 60 * 1000);
+</script>
+</body>
+</html>
