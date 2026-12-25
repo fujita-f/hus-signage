@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    height: 100vh;
+    overflow: hidden;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* ヘッダー：北科大ブルー */
+  .header {
+    background: linear-gradient(90deg, #005bac 0%, #0284c7 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 91, 172, 0.18);
+    flex-shrink: 0;
+  }
+  .header-left {
+    display: flex;
+    align-items: baseline;
+  }
+  .header-en {
+    font-size: 1.75rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    margin-right: 16px;
+  }
+  .header-ja {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #e0f2fe;
+  }
+  .clock-box {
+    background: rgba(255, 255, 255, 0.18);
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* バス発車リスト（3件・画面いっぱいに均等配置） */
+  .bus-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: stretch;
+    margin: 22px 0 6px 0;
+  }
+  .bus-card {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 24px 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-left: 10px solid #005bac;
+    transition: all 0.3s ease;
+  }
+  .bus-card:last-child {
+    margin-bottom: 0;
+  }
+
+  /* 駅ごとのアクセントカラー */
+  .bus-card.st-teine    { border-left-color: #f97316; }
+  .bus-card.st-miya     { border-left-color: #2563eb; }
+  .bus-card.st-hoshioki { border-left-color: #059669; }
+
+  /* 先発（1件目）の強調 */
+  .bus-card.first {
+    background: linear-gradient(90deg, #fff7ed 0%, #ffffff 35%);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  }
+  .bus-card.soon {
+    border-left-color: #ef4444 !important;
+    background: linear-gradient(90deg, #fef2f2 0%, #ffffff 40%);
+  }
+
+  .bus-left {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .order-badge {
+    width: 110px;
+    text-align: center;
+    padding: 12px 0;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: 900;
+    background: #e0f2fe;
+    color: #0369a1;
+    flex-shrink: 0;
+    margin-right: 28px;
+  }
+  .bus-card.first .order-badge {
+    background: #f97316;
+    color: #ffffff;
+  }
+  .bus-card.soon .order-badge {
+    background: #ef4444;
+    color: #ffffff;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  .dep-time {
+    font-size: 3.6rem;
+    font-weight: 900;
+    color: #005bac;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    margin-right: 32px;
+  }
+  .bus-card.first .dep-time { color: #c2410c; }
+  .bus-card.soon .dep-time  { color: #dc2626; }
+
+  .bus-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .bus-dest {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 10px;
+  }
+  .bus-meta {
+    display: flex;
+    align-items: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .station-badge {
+    padding: 4px 14px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #ffffff;
+    margin-right: 12px;
+  }
+  .st-teine .station-badge    { background: #f97316; }
+  .st-miya .station-badge     { background: #2563eb; }
+  .st-hoshioki .station-badge { background: #059669; }
+
+  .route-tag {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 800;
+    margin-right: 12px;
+  }
+  .memo-tag {
+    color: #dc2626;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  .bus-right {
+    text-align: right;
+    flex-shrink: 0;
+    padding-left: 16px;
+  }
+  .remain-label {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #64748b;
+  }
+  .remain-min {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #005bac;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .bus-card.first .remain-min { color: #f97316; }
+  .bus-card.soon .remain-min  { color: #ef4444; }
+
+  .empty-state {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 2px dashed #cbd5e1;
+    padding: 60px 20px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #475569;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-left">
+      <span class="header-en">BUS NAVI</span>
+      <span class="header-ja">今後出発するバス（大学発・直近3便）</span>
+    </div>
+    <div class="clock-box" id="clock">--:--:--</div>
+  </div>
+
+  <div class="bus-list" id="bus-container">
+    <div class="empty-state">バス時刻表を読み込み中...</div>
+  </div>
+
+<script>
+  const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSpgDh_4Bj787aW7XMYwN3M5pX8o8Kp8aFDZJOCzQ5weefho_8Sb_FOPoNq4yw6MEurgF4hsLWQBYfm/pub?gid=0&single=true&output=csv';
+
+  const TARGET_CATEGORIES = ['teine_back', 'miya_back', 'hoshioki_back'];
+
+  const CATEGORY_META = {
+    'teine_back':    { label: 'JR手稲駅 行',     cls: 'st-teine' },
+    'miya_back':     { label: '地下鉄宮の沢駅 行', cls: 'st-miya' },
+    'hoshioki_back': { label: 'JR星置駅 行',     cls: 'st-hoshioki' },
+    'teine_to':      { label: 'JR手稲駅 発',     cls: 'st-teine' },
+    'miya_to':       { label: '地下鉄宮の沢駅 発', cls: 'st-miya' },
+    'hoshioki_to':   { label: 'JR星置駅 発',     cls: 'st-hoshioki' }
+  };
+
+  const ORDER_LABELS = ['先発', '次発', '次々発'];
+  let busData = [];
+
+  function getJstDateString() {
+    const now = new Date();
+    const jstTime = new Date(now.getTime() + (now.getTimezoneOffset() + 9 * 60) * 60000);
+    const yyyy = jstTime.getFullYear();
+    const mm = String(jstTime.getMonth() + 1).padStart(2, '0');
+    const dd = String(jstTime.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function isDateInPeriod(targetDateStr, startDateStr, endDateStr) {
+    if (!startDateStr && !endDateStr) return false;
+    const targetObj = new Date(targetDateStr + 'T00:00:00');
+    const startObj = startDateStr ? new Date(startDateStr.replace(/\//g, '-') + 'T00:00:00') : new Date('1970-01-01T00:00:00');
+    const endObj = endDateStr ? new Date(endDateStr.replace(/\//g, '-') + 'T23:59:59') : new Date('2099-12-31T23:59:59');
+    if (isNaN(startObj.getTime()) || isNaN(endObj.getTime())) return false;
+    return targetObj >= startObj && targetObj <= endObj;
+  }
+
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+    const result = [];
+    for (let i = 1; i < lines.length; i++) {
+      const c = lines[i].split(',').map(item => item.replace(/^"|"$/g, '').trim());
+      if (c.length < 2) continue;
+      result.push({
+        category: c[0] || '',
+        departure_time: c[1] || '',
+        route_name: c[2] || '',
+        bus_type: c[3] || '',
+        status: c[4] || '',
+        memo: c[5] || '',
+        start_date: c[6] || '',
+        end_date: c[7] || '',
+        start_date2: c[8] || '',
+        end_date2: c[9] || '',
+        start_date3: c[10] || '',
+        end_date3: c[11] || ''
+      });
+    }
+    return result;
+  }
+
+  function updateDisplay() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+
+    if (busData.length === 0) return;
+
+    const todayJst = getJstDateString();
+    const curMin = now.getHours() * 60 + now.getMinutes();
+
+    const upcoming = busData
+      .filter(bus => TARGET_CATEGORIES.includes(bus.category))
+      .map(bus => {
+        const parts = bus.departure_time.split(':');
+        if (parts.length < 2) return null;
+        const busMin = Number(parts[0]) * 60 + Number(parts[1]);
+
+        let isSuspended = false;
+        const hasPeriods = bus.start_date || bus.end_date || bus.start_date2 || bus.end_date2 || bus.start_date3 || bus.end_date3;
+        if (hasPeriods) {
+          if (
+            isDateInPeriod(todayJst, bus.start_date, bus.end_date) ||
+            isDateInPeriod(todayJst, bus.start_date2, bus.end_date2) ||
+            isDateInPeriod(todayJst, bus.start_date3, bus.end_date3)
+          ) {
+            isSuspended = true;
+          }
+        } else if (bus.status.includes('運休') || bus.status === '1') {
+          isSuspended = true;
+        }
+
+        return { ...bus, busMin, isSuspended };
+      })
+      .filter(bus => bus && !bus.isSuspended && bus.busMin >= curMin)
+      .sort((a, b) => a.busMin - b.busMin)
+      .slice(0, 3);
+
+    const container = document.getElementById('bus-container');
+    if (upcoming.length === 0) {
+      container.innerHTML = `<div class="empty-state">本日の運行はすべて終了しました</div>`;
+      return;
+    }
+
+    container.innerHTML = upcoming.map((bus, idx) => {
+      const diff = bus.busMin - curMin;
+      const meta = CATEGORY_META[bus.category] || { label: bus.category, cls: 'st-teine' };
+      const isSoon = idx === 0 && diff <= 5;
+      const cardClass = `bus-card ${meta.cls} ${idx === 0 ? 'first' : ''} ${isSoon ? 'soon' : ''}`;
+      const badgeText = isSoon ? 'まもなく' : ORDER_LABELS[idx];
+      const memoHtml = bus.memo ? `<span class="memo-tag">※ ${bus.memo}</span>` : '';
+      const remainHtml = diff === 0
+        ? `<div class="remain-min">発車中</div>`
+        : `<div class="remain-label">あと</div><div class="remain-min">${diff}<span style="font-size:1.45rem; margin-left:3px;">分</span></div>`;
+
+      return `
+        <div class="${cardClass}">
+          <div class="bus-left">
+            <div class="order-badge">${badgeText}</div>
+            <div class="dep-time">${bus.departure_time}</div>
+            <div class="bus-info">
+              <div class="bus-dest">${bus.route_name || meta.label}</div>
+              <div class="bus-meta">
+                <span class="station-badge">${meta.label}</span>
+                ${bus.bus_type ? `<span class="route-tag">${bus.bus_type}</span>` : ''}
+                ${memoHtml}
+              </div>
+            </div>
+          </div>
+          <div class="bus-right">
+            ${remainHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function fetchBusData() {
+    try {
+      const res = await fetch(`${CSV_URL}&t=${Date.now()}`);
+      if (!res.ok) throw new Error('Network error');
+      const text = await res.text();
+      busData = parseCSV(text);
+      updateDisplay();
+    } catch (e) {
+      document.getElementById('bus-container').innerHTML =
+        `<div class="empty-state">バス時刻表データの取得に失敗しました</div>`;
+    }
+  }
+
+  fetchBusData();
+  setInterval(fetchBusData, 5 * 60 * 1000);
+  setInterval(updateDisplay, 1000);
+  setTimeout(() => { location.reload(); }, 60 * 60 * 1000);
+</script>
+</body>
+</html>
